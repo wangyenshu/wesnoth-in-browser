@@ -17,6 +17,13 @@ How to build:
 
   This should start a server on 8000 (or other ports).
 
+For unknown reason, it failed to auto start wesnoth. Here is the patch step:
+
+- go to localhost:8000/built-state.html
+- launch terminal inside v86 and type `/usr/games/wesnoth` to launch wesnoth
+- once wesnoth initialized, click 'Save State' button to get the new 'debian-state-base.bin', replace the old one and clear the old 'bin.part*' files
+- go to 'images' dir and run `./split.sh`
+
 Credit:
 - wesnoth: https://www.wesnoth.org/
 - v86: https://github.com/copy/v86
