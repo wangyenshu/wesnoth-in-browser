@@ -28,7 +28,7 @@ RUN apt-get update && \
     libxext6 libxrender1 libxtst6 libxi6 libx11-xcb1 libxrender-dev \
     libfontconfig1 fonts-dejavu-core \
     wget tar ca-certificates xterm \
-    wesnoth \
+    wesnoth wesnoth-1.16-music alsa-utils libasound2-plugins \
     && rm -rf /var/lib/apt/lists/*
 
 RUN passwd -d root && \
@@ -58,18 +58,16 @@ RUN echo '#!/bin/sh' > /etc/initramfs-tools/scripts/boot-9p && \
 RUN echo 'BOOT=boot-9p' | tee -a /etc/initramfs-tools/initramfs.conf
 RUN update-initramfs -u
 
-RUN echo 'env LIBGL_ALWAYS_SOFTWARE=1 /usr/games/wesnoth --nosound & \n\
-(sleep 5 && echo -e "\n\nGUI_READY\n" > /dev/ttyS0) & \n\
-exec fluxbox' > /root/.xinitrc
+RUN printf '(sleep 20 && env LIBGL_ALWAYS_SOFTWARE=1 /usr/games/wesnoth) &\n\
+(sleep 8 && printf "\\n\\nGUI_READY\\n" > /dev/ttyS0) &\n\
+exec fluxbox\n' > /root/.xinitrc
 
-RUN { \
-    echo 'if [ -z "$DISPLAY" ]; then'; \
-    echo '  echo "127.0.0.1 localhost" > /etc/hosts'; \
-    echo '  echo "localhost" > /etc/hostname'; \
-    echo '  hostname localhost'; \
-    echo '  startx -- -ac'; \
-    echo 'fi'; \
-} >> /root/.bashrc
+RUN printf 'if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then\n\
+  echo "127.0.0.1 localhost" > /etc/hosts\n\
+  echo "localhost" > /etc/hostname\n\
+  hostname localhost\n\
+  startx -- -ac\n\
+fi\n' >> /root/.bashrc
 
 RUN mkdir -p /etc/X11/xorg.conf.d && \
     echo 'Section "Device"\n\
